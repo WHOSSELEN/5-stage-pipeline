@@ -1,0 +1,70 @@
+PIPELINEDARC - KARTA YUKLEME
+============================
+
+Proje dizininde make compile_pipeline_demo komutunu calistir.
+Olusan sw/tests/pipeline_demo.bin, Nexys A7 kartındaki PipelinedArc
+bootloader'ina UART ile yuklenmeye hazirdir.
+
+GEREKENLER
+----------
+1. Kartta bootloader.mem iceren PipelinedArc bitstream'i programlanmis olmali.
+2. Nexys A7 USB kablosuyla laptopa bagli ve acik olmali.
+3. Laptopta Python 3 ve pyserial bulunmali.
+
+WINDOWS'TA ILK KURULUM
+----------------------
+PowerShell veya Komut Istemi ac:
+
+  py -m pip install pyserial
+
+Aygit Yoneticisi > Baglanti Noktalari bolumunden kartin COM numarasini bul.
+Ornek: COM5
+
+YUKLEME
+-------
+1. Bu klasorde terminal ac ve COM5 yerine kendi portunu yazarak calistir:
+
+  py scripts/uart_upload.py COM5 sw/tests/pipeline_demo.bin
+
+2. Ekranda "Waiting for BOOT banner..." yazisini gor.
+3. Karttaki orta dugmeye (BTNC) basili tut.
+4. BTNC basiliyken CPU RESET dugmesine basip birak.
+5. BTNC'yi birak.
+6. Ekranda su sirayi gormelisin:
+
+  Waiting for BOOT banner... received
+  Saving to flash...
+  Done - program saved to flash and running.
+
+macOS/Linux komutu:
+
+  python3 -m pip install pyserial
+  python3 scripts/uart_upload.py /dev/tty.usbserial-XXXX sw/tests/pipeline_demo.bin
+
+LED TESTI
+---------
+Yalnizca SW2, SW1 ve SW0 kullanilir. Diger switch'ler sonucu etkilemez.
+
+  SW2 SW1 SW0   LED'lerde beklenen hexadecimal deger
+   0   0   0    100F   (forwarding sonucu 15)
+   0   0   1    2014   (zincir forwarding sonucu 20)
+   0   1   0    3014   (load-use stall sonucu 20)
+   0   1   1    4032   (MUL sonucu 50)
+   1   0   0    5002   (DIV sonucu 2)
+   1   0   1    6034   (sonuc 52)
+   1   1   0    7001   (branch/JAL flush basarili)
+   1   1   1    A55A   (tum kontroller basarili)
+
+SW=111 iken F00F gorulurse testlerden biri basarisizdir.
+SW=110 iken 7F00 gorulurse yanlis-yol komutlarindan biri iptal edilmemistir.
+
+PROGRAMI SONRA TEKRAR CALISTIRMA
+-------------------------------
+Yukleme flash'a kaydedilir. Sonraki acilista veya reset'te BTNC'ye basmadan
+resetlersen bootloader kayitli programi flash'tan yukleyip calistirir.
+
+DOSYA DOGRULAMA
+---------------
+pipeline_demo.bin boyutu: 504 bayt
+SHA-256:
+99a209d8561bcdf0be7984afaceafa4d754255cee75d00c45b8cd20ed98dda32
